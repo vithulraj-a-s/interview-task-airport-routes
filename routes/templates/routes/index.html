@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Flight Routes System</title>
+    <style>
+        body { font-family: sans-serif; margin: 2rem; background: #fdfdfd; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+        .card { background: #fff; padding: 1.5rem; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 2rem; }
+        .messages { padding: 1rem; margin-bottom: 1rem; border-radius: 4px; }
+        .success { color: #0a932a; }
+        .error { color: #d31225; }
+        .info { background: #d1ecf1; color: #0c5460; }
+        .warning { background: #fff3cd; color: #856404; }
+        form { display: flex; flex-direction: column; gap: 0.8rem; }
+        input, select { padding: 0.5rem; border: 1px solid #ccc; }
+        button { padding: 0.5rem; background: #007bff; color: white; border: none; border-radius: 4px; }
+        button:hover { background: #0056b3; }
+        table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background: #f2f2f2; }
+    </style>
+</head>
+<body>
+    <h1>Flight Routes System</h1>
+    
+    {% if messages %}
+        <div class="messages-container">
+            {% for message in messages %}
+                <div class="messages {{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <div class="grid">
+        <div>
+            <div class="card">
+                <h2>Add Airport Route</h2>
+                <form method="POST" action="{% url 'add_route' %}">
+                    {% csrf_token %}
+                    {{ add_route_form.as_p }}
+                    <button type="submit">Add Route</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>Q1: Find Nth Node</h2>
+                <form method="POST" action="{% url 'find_nth_node' %}">
+                    {% csrf_token %}
+                    {{ nth_node_form.as_p }}
+                    <button type="submit">Search Node</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>Q2: Find Longest Node</h2>
+                <form method="POST" action="{% url 'find_longest_node' %}">
+                    {% csrf_token %}
+                    <p>Click below to find the node with the longest accumulated duration from any root.</p>
+                    <button type="submit">Find Longest Node</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>Q3: Compare Nodes (Shortest Distance from Root)</h2>
+                <form method="POST" action="{% url 'find_shortest_route' %}">
+                    {% csrf_token %}
+                    {{ shortest_route_form.as_p }}
+                    <button type="submit">Compare Nodes</button>
+                </form>
+            </div>
+        </div>
+
+        <div>
+            <div class="card">
+                <h2>Current Routes in Database</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Source</th>
+                            <th>Position</th>
+                            <th>Destination</th>
+                            <th>Duration</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for route in routes %}
+                        <tr>
+                            <td>{{ route.source.code }}</td>
+                            <td>{{ route.position }}</td>
+                            <td>{{ route.destination.code }}</td>
+                            <td>{{ route.duration }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4">No routes added yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="card">
+                <h2>Current Airports (Nodes)</h2>
+                <ul>
+                    {% for airport in airports %}
+                        <li>{{ airport.code }}</li>
+                    {% empty %}
+                        <li>No airports exist.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
